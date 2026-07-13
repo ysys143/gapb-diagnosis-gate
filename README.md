@@ -295,6 +295,21 @@ environment changed the detector or trace construction — please report it.
   deliberately no LLM judge, since a judge-based detector caps precision at
   the judge's own ceiling (the same reason SkillLens-style evals avoid
   judge-only scoring for this class of signal).
+- **The gate catches memorization, not detector-gaming.** It rejects
+  identity-memorization overfits — `cheating_tool_fix` only patches the trace
+  IDs it saw in train, so held-out exposes it. But a fix that satisfies the
+  detector's *rules* generically (on train and held-out alike) would be
+  **promoted**, even without truly fixing anything. `honest_tool_fix` itself
+  illustrates the loophole: it sets outputs to placeholder strings
+  (`"recovered_output"`) rather than genuinely recovering, and the detector
+  only checks non-emptiness. This gate defends against train-only
+  overfitting, not against a detector that is itself gameable.
+- **No greedy / best-of-N baseline.** This is an existence proof that the
+  held-out promote/rollback contract is buildable and rejects one
+  hand-constructed memorization overfit — not a comparison showing held-out
+  selection beats greedy-average / best-of-N selection. That comparison is
+  not in this code; the claim is only that the gate exists and rejects the
+  overfit case.
 - **One detector implemented.** `DriftDetector` / `EvolutionDetector` are
   sketched as comments in `detector.py` to show the interface accepts them,
   but neither is implemented — that's out of scope for this toy.
